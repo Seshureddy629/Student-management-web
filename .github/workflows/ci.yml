@@ -43,6 +43,24 @@ jobs:
           SNYK_TOKEN: ${{ secrets.SYNK_API }}
         with:
           args: --severity-threshold=high
+      - name: Deploy WAR to Nexus
+        env:
+          NEXUS_USERNAME: ${{ secrets.NEXUS_USERNAME }}
+          NEXUS_PASSWORD: ${{ secrets.NEXUS_PASSWORD }}
+          NEXUS_URL: ${{ secrets.NEXUS_URL }}
+        run: |
+          cat <<EOF > ~/.m2/settings.xml
+          <settings>
+            <servers>
+              <server>
+                <id>nexus-releases</id>
+                <username>${NEXUS_USERNAME}</username>
+                <password>${NEXUS_PASSWORD}</password>
+              </server>
+            </servers>
+          </settings>
+          EOF
+          mvn -B deploy -DskipTests -DaltDeploymentRepository=nexus-releases::default::${NEXUS_URL}
 
       - name: Upload WAR artifact
         uses: actions/upload-artifact@v4
