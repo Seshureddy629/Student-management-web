@@ -36,6 +36,13 @@ jobs:
           mvn -B clean verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
           -Dsonar.projectKey=student-management-web
           -Dsonar.projectName=student-management-web
+      - name: Run Snyk to check for vulnerabilities
+        uses: snyk/actions/maven@master
+        continue-on-error: true # Remove this line if you want high-severity issues to fail the build
+        env:
+          SNYK_TOKEN: ${{ secrets.SYNK_API }}
+        with:
+          args: --severity-threshold=high
 
       - name: Upload WAR artifact
         uses: actions/upload-artifact@v4
